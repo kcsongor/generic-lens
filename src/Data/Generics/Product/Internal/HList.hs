@@ -67,14 +67,18 @@ instance Semigroup (HList '[]) where
 
 instance Monoid (HList '[]) where
   mempty  = Nil
+#if __GLASGOW_HASKELL__ < 804
   mappend _ _ = Nil
+#endif
 
 instance (Semigroup a, Semigroup (HList as)) => Semigroup (HList (a ': as)) where
   (x :> xs) <> (y :> ys) = (x <> y) :> (xs <> ys)
 
 instance (Monoid a, Monoid (HList as)) => Monoid (HList (a ': as)) where
   mempty = mempty :> mempty
+#if __GLASGOW_HASKELL__ < 804
   mappend (x :> xs) (y :> ys) = mappend x y :> mappend xs ys
+#endif
 
 class Elem (as :: [(k, Type)]) (key :: k) (i :: Nat) a | as key -> i a
 instance {-# OVERLAPPING #-} pos ~ 0 => Elem (a ': xs) key pos a
