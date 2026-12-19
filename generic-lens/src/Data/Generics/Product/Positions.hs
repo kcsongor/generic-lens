@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE PackageImports #-}
 {-# LANGUAGE TypeInType #-}
 {-# LANGUAGE PartialTypeSignatures #-}
@@ -73,20 +74,30 @@ import GHC.TypeLits   (Nat)
 
 -- |Records that have a field at a given position.
 class HasPosition (i :: Nat) s t a b | s i -> a, t i -> b, s i b -> t, t i a -> s where
-  -- |A lens that focuses on a field at a given position. Compatible with the
-  --  lens package's 'Control.Lens.Lens' type.
-  --
-  --  >>> human ^. position @1
-  --  "Tunyasz"
-  --  >>> human & position @3 .~ "Berlin"
-  --  Human {name = "Tunyasz", age = 50, address = "Berlin"}
-  --
-  --  === /Type errors/
-  --
-  --  >>> human & position @4 .~ "Berlin"
-  --  ...
-  --  ... The type Human does not contain a field at position 4
-  --  ...
+  {- |A lens that focuses on a field at a given position. Compatible with the
+   lens package's 'Control.Lens.Lens' type.
+
+   >>> human ^. position @1
+   "Tunyasz"
+   >>> human & position @3 .~ "Berlin"
+   Human {name = "Tunyasz", age = 50, address = "Berlin"}
+
+   === /Type errors/
+
+#if __GLASGOW_HASKELL__ >= 914
+   >>> human & position @4 .~ "Berlin"
+   ...
+   ... Couldn't match type: Nothing
+   ... with: Just ...
+   ...
+
+#else
+   >>> human & position @4 .~ "Berlin"
+   ...
+   ... The type Human does not contain a field at position 4
+   ...
+#endif
+  -}
   position :: VL.Lens s t a b
 
 class HasPosition_ (i :: Nat) s t a b where

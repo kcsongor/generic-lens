@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP                       #-}
 {-# LANGUAGE DataKinds                 #-}
 {-# LANGUAGE DeriveGeneric             #-}
 {-# LANGUAGE DuplicateRecordFields     #-}
@@ -36,61 +37,76 @@ data Invoice p = Invoice
 data Orders = Orders [ Invoice Int ] [ Invoice (Int, Double) ]
   deriving (Generic, Show)
 
--- |
--- >>> view (field @"name") bourbon
--- "Bourbon"
--- >>> bourbon & field @"cost" .~ Cost 110
--- Item {name = "Bourbon", cost = Cost 110.0}
---
--- >>> bourbon & field @"cost" %~ (\(Cost c) -> (Cost (c + 5)))
--- Item {name = "Bourbon", cost = Cost 105.0}
---
--- >>> Invoice bourbon "Johnny" 2 2 & field @"priority" %~ (\i -> (i, 0))
--- Invoice {item = Item {name = "Bourbon", cost = Cost 100.0}, name = "Johnny", number = 2, priority = (2,0)}
---
--- >>> view (field @"weight") bourbon
--- ...
--- ... The type Item does not contain a field named 'weight'.
--- ...
---
--- >>> bourbon & typed @Cost .~ Cost 200
--- Item {name = "Bourbon", cost = Cost 200.0}
---
--- >>> bourbon & typed %~ ("Chocolate " ++)
--- Item {name = "Chocolate Bourbon", cost = Cost 100.0}
---
--- >>> view (position @1) (42, "foo")
--- 42
--- >>> view (position @1) (42, "foo", False)
--- 42
--- >>> view (position @2) orders
--- [Invoice {item = Item {name = "Bourbon", cost = Cost 100.0}, name = "George", number = 2, priority = (0,3.0)}]
---
--- >>> view (position @2) orders
--- [Invoice {item = Item {name = "Bourbon", cost = Cost 100.0}, name = "George", number = 2, priority = (0,3.0)}]
---
--- >>> view (position @3) orders
--- ...
--- ... The type Orders does not contain a field at position 3
--- ...
---
--- >>> view (super @Item) (WItem "Bourbon" (Cost 2000) (Weight 0.03))
--- Item {name = "Bourbon", cost = Cost 2000.0}
---
--- >>> (WItem "Bourbon+" (Cost 500) (Weight 0.03)) & super @Item .~ bourbon
--- WItem {name = "Bourbon", cost = Cost 100.0, weight = Weight 3.0e-2}
---
--- >>> DInt 1 ^? _Ctor @"DInt"
--- Just 1
---
--- >>> _Typed # (False, "wurble") :: D
--- DPair False "wurble"
---
--- >>>  EChar 'a' ^? _Sub @D
--- Nothing
---
--- >>> _Sub  # DInt 10 :: E
--- EInt 10
+{- |
+ >>> view (field @"name") bourbon
+ "Bourbon"
+ >>> bourbon & field @"cost" .~ Cost 110
+ Item {name = "Bourbon", cost = Cost 110.0}
+ 
+ >>> bourbon & field @"cost" %~ (\(Cost c) -> (Cost (c + 5)))
+ Item {name = "Bourbon", cost = Cost 105.0}
+ 
+ >>> Invoice bourbon "Johnny" 2 2 & field @"priority" %~ (\i -> (i, 0))
+ Invoice {item = Item {name = "Bourbon", cost = Cost 100.0}, name = "Johnny", number = 2, priority = (2,0)}
+ 
+ >>> view (field @"weight") bourbon
+ ...
+#if __GLASGOW_HASKELL__ >= 914
+ ... Couldn't match type: Nothing
+ ... with: Just Cost
+ ...
+
+#else
+ ... The type Item does not contain a field named 'weight'.
+ ...
+#endif
+
+ >>> bourbon & typed @Cost .~ Cost 200
+ Item {name = "Bourbon", cost = Cost 200.0}
+ 
+ >>> bourbon & typed %~ ("Chocolate " ++)
+ Item {name = "Chocolate Bourbon", cost = Cost 100.0}
+ 
+ >>> view (position @1) (42, "foo")
+ 42
+ >>> view (position @1) (42, "foo", False)
+ 42
+ >>> view (position @2) orders
+ [Invoice {item = Item {name = "Bourbon", cost = Cost 100.0}, name = "George", number = 2, priority = (0,3.0)}]
+ 
+ >>> view (position @2) orders
+ [Invoice {item = Item {name = "Bourbon", cost = Cost 100.0}, name = "George", number = 2, priority = (0,3.0)}]
+ 
+ >>> view (position @3) orders
+ ...
+#if __GLASGOW_HASKELL__ >= 914
+ ... Couldn't match type: Nothing
+ ... with: Just [Invoice (Int, Double)]
+ ...
+
+#else
+ ... The type Orders does not contain a field at position 3
+ ...
+#endif
+ 
+ >>> view (super @Item) (WItem "Bourbon" (Cost 2000) (Weight 0.03))
+ Item {name = "Bourbon", cost = Cost 2000.0}
+ 
+ >>> (WItem "Bourbon+" (Cost 500) (Weight 0.03)) & super @Item .~ bourbon
+ WItem {name = "Bourbon", cost = Cost 100.0, weight = Weight 3.0e-2}
+ 
+ >>> DInt 1 ^? _Ctor @"DInt"
+ Just 1
+ 
+ >>> _Typed # (False, "wurble") :: D
+ DPair False "wurble"
+ 
+ >>>  EChar 'a' ^? _Sub @D
+ Nothing
+ 
+ >>> _Sub  # DInt 10 :: E
+ EInt 10 
+-}
 bourbon :: Item
 bourbon = Item "Bourbon" (Cost 100)
 

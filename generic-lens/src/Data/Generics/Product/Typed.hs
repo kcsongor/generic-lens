@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE PackageImports #-}
 {-# LANGUAGE UndecidableInstances #-}
 {-# LANGUAGE FlexibleContexts #-}
@@ -60,30 +61,40 @@ import "generic-lens-core" Data.Generics.Internal.Void
 -- |Types that contain another type, either by being a record with a field
 -- with that type, or by actually being that type.
 class HasType a s where
-  -- |A lens that focuses on a field with a unique type in its parent type.
-  --  Compatible with the lens package's 'Control.Lens.Lens' type.
-  --
-  --  >>> human ^. typed @Int
-  --  50
-  --
-  --  === /Type errors/
-  --
-  --  >>> human ^. typed @String
-  --  ...
-  --  ...
-  --  ... The type Human contains multiple values of type [Char].
-  --  ... The choice of value is thus ambiguous. The offending constructors are:
-  --  ... Human
-  --  ... HumanNoTall
-  --  ...
-  --
-  --  >>> human ^. typed @Bool
-  --  ...
-  --  ...
-  --  ... Not all constructors of the type Human contain a field of type Bool.
-  --  ... The offending constructors are:
-  --  ... HumanNoTall
-  --  ...
+  {- |A lens that focuses on a field with a unique type in its parent type.
+   Compatible with the lens package's 'Control.Lens.Lens' type.
+
+   >>> human ^. typed @Int
+   50
+
+   === /Type errors/
+
+   >>> human ^. typed @String
+   ...
+   ...
+   ... The type Human contains multiple values of type [Char].
+   ... The choice of value is thus ambiguous. The offending constructors are:
+   ... Human
+   ... HumanNoTall
+   ...
+
+#if __GLASGOW_HASKELL__ >= 914
+   >>> human ^. typed @Bool
+   ...
+   ... Couldn't match type ...[Char]... with ...Bool...
+   ... arising from a functional dependency between:
+   ...
+
+#else
+   >>> human ^. typed @Bool
+   ...
+   ...
+   ... Not all constructors of the type Human contain a field of type Bool.
+   ... The offending constructors are:
+   ... HumanNoTall
+   ...
+#endif
+  -}
   typed :: VL.Lens s s a a
   typed
     = VL.lens (getTyped @a) (flip (setTyped @a))
