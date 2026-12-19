@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE PackageImports #-}
 {-# LANGUAGE AllowAmbiguousTypes       #-}
 {-# LANGUAGE DataKinds                 #-}
@@ -85,17 +86,29 @@ class Subtype sup sub where
     = VL.lens upcast (flip smash)
   {-# INLINE super #-}
 
-  -- |Cast the more specific subtype to the more general supertype
-  --
-  -- >>> upcast human :: Animal
-  -- Animal {name = "Tunyasz", age = 50}
-  --
-  -- >>> upcast (upcast human :: Animal) :: Human
-  -- ...
-  -- ... The type 'Animal' is not a subtype of 'Human'.
-  -- ... The following fields are missing from 'Animal':
-  -- ... address
-  -- ...
+  {- |Cast the more specific subtype to the more general supertype
+
+  >>> upcast human :: Animal
+  Animal {name = "Tunyasz", age = 50}
+
+#if __GLASGOW_HASKELL__ >= 914
+  >>> upcast (upcast human :: Animal) :: Human
+  ...
+  ... Couldn't match type ...Int... with ...[Char]...
+  ...
+  ...HasTotalFieldPSym
+  ... "address")
+  ...
+
+#else
+  >>> upcast (upcast human :: Animal) :: Human
+  ...
+  ... The type 'Animal' is not a subtype of 'Human'.
+  ... The following fields are missing from 'Animal':
+  ... address
+  ...
+#endif
+  -}
   upcast :: sub -> sup
   upcast s = s ^. super @sup
   {-# INLINE upcast #-}
